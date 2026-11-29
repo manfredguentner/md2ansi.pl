@@ -57,6 +57,8 @@ if (defined $file_name && $file_name ne '-') {
   die "$0: '$file_name' is a directory\n"        if -d $file_name;
   die "$0: file '$file_name' is not readable\n"  unless -r $file_name;
   @ARGV = ($file_name);
+} elsif (!defined $file_name && -t STDIN) {
+  usage(2);
 }
 # end getopt
 
