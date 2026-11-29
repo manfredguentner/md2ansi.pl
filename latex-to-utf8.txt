@@ -1,0 +1,58 @@
+# This is a POSIX shell function with perl inline code
+# I did not include it into md2ansi.pl because only LLMs
+# use LaTeX or greek characters. It does not belong into 
+# a markdown filter and it is to special to create it own 
+# tool. A shell function is sufficient.
+# 
+# If you use it it hast to stand BEFORE md2ansi.pl because
+# md2ansi.pl does all the formatting.
+#
+# usage example: llm_answer_from_curl | latex_to_utf8 | md2ansi.pl | less -R
+#
+
+latex_to_utf8() {
+  perl -Mutf8 -CSD -e '
+    use strict;
+    use warnings;
+
+    my %S = (
+      to => "→", rightarrow => "→", Rightarrow => "⇒", implies => "⇒",
+      leftarrow => "←", Leftarrow => "⇐",
+      leftrightarrow => "↔", Leftrightarrow => "⇔", iff => "⇔",
+      neq => "≠", ne => "≠", le => "≤", leq => "≤", ge => "≥", geq => "≥",
+      approx => "≈", equiv => "≡",
+      in => "∈", notin => "∉", subset => "⊂", subseteq => "⊆",
+      cup => "∪", cap => "∩", emptyset => "∅",
+      forall => "∀", exists => "∃", land => "∧", lor => "∨", lnot => "¬",
+      times => "×", cdot => "·", pm => "±", mp => "∓", div => "÷",
+      infty => "∞", partial => "∂", nabla => "∇", sum => "∑", prod => "∏", sqrt => "√",
+      alpha => "α", beta => "β", gamma => "γ", delta => "δ", epsilon => "ε",
+      theta => "θ", lambda => "λ", mu => "μ", pi => "π", rho => "ρ",
+      sigma => "σ", tau => "τ", phi => "φ", psi => "ψ", omega => "ω",
+      Gamma => "Γ", Delta => "Δ", Theta => "Θ", Lambda => "Λ",
+      Sigma => "Σ", Phi => "Φ", Psi => "Ψ", Omega => "Ω",
+    );
+
+    my $fence;
+    while (<STDIN>) {
+      if (!defined $fence && /^\s*(?:(`{3,})[^`]*|(~{3,}).*)$/) {
+        $fence = $1 // $2; print; next;
+      }
+      if (defined $fence) {
+        my $t = $_; $t =~ s/^\s+|\s+$//g;
+        my $c = substr($fence, 0, 1);
+        undef $fence if $t =~ /^\Q$c\E+$/ && length($t) >= length($fence);
+        print; next;
+      }
+
+      my @code;
+      s/((?<!`)(`+)(?!`).+?(?<!`)\2(?!`))/push @code, $1; "\x{FFF0}$#code\x{FFF1}"/ge;
+      s{(?<![\\\$])\$(?!\s|\$)([^$\n]*\\[a-zA-Z]+[^$\n]*)(?<!\s)\$(?!\$)}{
+        (my $e = $1) =~ s/\\([a-zA-Z]+)/exists $S{$1} ? $S{$1} : "\\$1"/ge;
+        $e;
+      }ge;
+      s/\x{FFF0}(\d+)\x{FFF1}/$code[$1]/g;
+      print;
+    }
+  '
+}
