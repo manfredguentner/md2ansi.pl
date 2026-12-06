@@ -1,3 +1,6 @@
+#
+# !!! It is now part of md2ansi as -x option !!!
+#
 # This is a POSIX shell function with perl inline code
 # I did not include it into md2ansi.pl because only LLMs
 # use LaTeX or greek characters. It does not belong into 
