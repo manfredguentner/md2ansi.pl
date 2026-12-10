@@ -348,8 +348,8 @@ sub format_inline {
   # 5.restore Escapes and Inline-Code 
   $s =~ s/\x{FFF2}(\d+)\x{FFF3}/$esc[$1]/g;
   # Optik Inline-Code: Cyan (\e[36m ... \e[39m); no color $code[$1]
-  #$s =~ s/\x{FFF0}(\d+)\x{FFF1}/\e[36m$code[$1]\e[39m/g;
-  $s =~ s/\x{FFF0}(\d+)\x{FFF1}/$code[$1]/g;
+  $s =~ s/\x{FFF0}(\d+)\x{FFF1}/\e[7m$code[$1]\e[27m/g;
+##  $s =~ s/\x{FFF0}(\d+)\x{FFF1}/$code[$1]/g;
 
   return $s;
 }
